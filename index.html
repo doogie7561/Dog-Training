@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Elite Dog Training Tracker</title>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --panel: #161b22;
+      --panel2: #1f2630;
+      --text: #f0f6fc;
+      --muted: #8b949e;
+      --line: #30363d;
+      --accent: #f2c94c;
+      --accent2: #58a6ff;
+      --good: #3fb950;
+      --bad: #f85149;
+      --warn: #d29922;
+      --shadow: 0 18px 50px rgba(0,0,0,.35);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at 20% 0%, rgba(242,201,76,.18), transparent 28%),
+        radial-gradient(circle at 90% 20%, rgba(88,166,255,.16), transparent 28%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    header {
+      padding: 28px 18px 16px;
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1.4fr .8fr;
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .hero-card, .card {
+      background: linear-gradient(180deg, rgba(22,27,34,.96), rgba(22,27,34,.88));
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .hero-card { padding: 24px; }
+    h1 { margin: 0 0 8px; font-size: clamp(2rem, 5vw, 4rem); letter-spacing: -0.06em; line-height: .98; }
+    h2 { margin: 0 0 14px; font-size: 1.25rem; }
+    h3 { margin: 0 0 10px; font-size: 1rem; color: var(--accent); }
+    p { color: var(--muted); line-height: 1.5; }
+    .subtitle { max-width: 760px; margin: 0; font-size: 1.05rem; }
+
+    .dog-profile { padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+    .badge-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .badge {
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.04);
+      color: var(--text);
+      padding: 8px 10px;
+      border-radius: 999px;
+      font-size: .85rem;
+    }
+    .badge.good { border-color: rgba(63,185,80,.45); color: #8ff0a4; }
+    .badge.warn { border-color: rgba(210,153,34,.45); color: #ffd479; }
+    .badge.bad { border-color: rgba(248,81,73,.45); color: #ff9b95; }
+
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      backdrop-filter: blur(14px);
+      background: rgba(13,17,23,.78);
+      border-bottom: 1px solid var(--line);
+    }
+    .tabs { max-width: 1180px; margin: 0 auto; padding: 10px 18px; display: flex; gap: 8px; overflow-x: auto; }
+    button, input, select, textarea {
+      font: inherit;
+    }
+    button {
+      border: 1px solid var(--line);
+      background: var(--panel2);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: .15s ease;
+      white-space: nowrap;
+    }
+    button:hover { transform: translateY(-1px); border-color: rgba(242,201,76,.55); }
+    button.primary { background: linear-gradient(135deg, #f2c94c, #e89b2c); color: #16110a; border: 0; font-weight: 800; }
+    button.danger { border-color: rgba(248,81,73,.5); color: #ff9b95; }
+    button.active { background: var(--accent); color: #16110a; border-color: transparent; font-weight: 800; }
+
+    main { max-width: 1180px; margin: 0 auto; padding: 18px; }
+    .grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 16px; }
+    .card { padding: 18px; }
+    .span-4 { grid-column: span 4; }
+    .span-5 { grid-column: span 5; }
+    .span-6 { grid-column: span 6; }
+    .span-7 { grid-column: span 7; }
+    .span-8 { grid-column: span 8; }
+    .span-12 { grid-column: span 12; }
+
+    .metric { font-size: 2.2rem; font-weight: 900; letter-spacing: -0.05em; margin: 4px 0; }
+    .metric-label { color: var(--muted); font-size: .9rem; }
+    .progress-shell { width: 100%; height: 12px; background: rgba(255,255,255,.08); border-radius: 999px; overflow: hidden; border: 1px solid var(--line); }
+    .progress-bar { height: 100%; background: linear-gradient(90deg, var(--accent), var(--good)); width: 0%; transition: .3s; }
+
+    .form { display: grid; gap: 10px; }
+    label { color: var(--muted); font-size: .85rem; }
+    input, select, textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      background: #0d1117;
+      color: var(--text);
+      padding: 11px 12px;
+      border-radius: 12px;
+      outline: none;
+    }
+    textarea { min-height: 92px; resize: vertical; }
+    input:focus, select:focus, textarea:focus { border-color: var(--accent2); }
+
+    .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .between { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .muted { color: var(--muted); }
+    .tiny { font-size: .82rem; }
+
+    .standard-list, .log-list, .plan-list { display: grid; gap: 10px; }
+    .item {
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.035);
+      border-radius: 14px;
+      padding: 13px;
+    }
+    .item.done { border-color: rgba(63,185,80,.55); background: rgba(63,185,80,.08); }
+    .item.warn { border-color: rgba(210,153,34,.55); background: rgba(210,153,34,.07); }
+    .item.bad { border-color: rgba(248,81,73,.45); background: rgba(248,81,73,.06); }
+    .item-title { font-weight: 800; margin-bottom: 5px; }
+    .item-meta { color: var(--muted); font-size: .86rem; }
+    .checkline { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: start; }
+    input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--accent); }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 8px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.06);
+      border: 1px solid var(--line);
+      color: var(--muted);
+      font-size: .78rem;
+      margin: 3px 4px 3px 0;
+    }
+    .pill.good { color: #8ff0a4; border-color: rgba(63,185,80,.45); }
+    .pill.bad { color: #ff9b95; border-color: rgba(248,81,73,.45); }
+    .pill.warn { color: #ffd479; border-color: rgba(210,153,34,.45); }
+
+    .hidden { display: none !important; }
+    .section { display: none; }
+    .section.active { display: block; }
+
+    .timeline { display: grid; gap: 10px; }
+    .day-box {
+      padding: 10px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: rgba(255,255,255,.03);
+    }
+    .day-box.logged { border-color: rgba(63,185,80,.45); }
+
+    footer { max-width: 1180px; margin: 0 auto; padding: 30px 18px 50px; color: var(--muted); }
+
+    @media (max-width: 900px) {
+      .hero, .grid { grid-template-columns: 1fr; }
+      .span-4, .span-5, .span-6, .span-7, .span-8, .span-12 { grid-column: span 1; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="hero">
+      <section class="hero-card">
+        <div class="badge-row"><span class="badge good">Elite Obedience</span><span class="badge warn">Impulse Control</span><span class="badge">Local Save</span></div>
+        <h1>Dog Training Command Center</h1>
+        <p class="subtitle">Track standards, daily work, pitfalls, struggles, wins, and public-neutrality progress for a 2-year-old Dalmatian/American Pitbull mix.</p>
+      </section>
+      <section class="dog-profile">
+        <h2>Current Dog Profile</h2>
+        <div class="form">
+          <label>Name</label><input id="dogName" placeholder="Dog name" />
+          <label>Program Start Date</label><input id="startDate" type="date" />
+          <label>Current Training Week</label><select id="currentWeek"></select>
+        </div>
+      </section>
+    </div>
+  </header>
+
+  <nav><div class="tabs" id="tabs"></div></nav>
+
+  <main>
+    <section id="dashboard" class="section active">
+      <div class="grid">
+        <div class="card span-4"><div class="metric" id="sessionsMetric">0</div><div class="metric-label">Logged sessions</div></div>
+        <div class="card span-4"><div class="metric" id="standardsMetric">0%</div><div class="metric-label">Standards complete</div></div>
+        <div class="card span-4"><div class="metric" id="winsMetric">0</div><div class="metric-label">Wins recorded</div></div>
+        <div class="card span-8">
+          <div class="between"><h2>Program Progress</h2><span class="muted tiny" id="progressText"></span></div>
+          <div class="progress-shell"><div class="progress-bar" id="progressBar"></div></div>
+          <p>Keep the standard simple: one cue, calm response, fast recovery, no leash dragging, no repeated commands.</p>
+        </div>
+        <div class="card span-4">
+          <h2>Today’s Focus</h2>
+          <div id="todayFocus"></div>
+        </div>
+        <div class="card span-6">
+          <h2>Recent Wins</h2><div class="log-list" id="recentWins"></div>
+        </div>
+        <div class="card span-6">
+          <h2>Active Pitfalls</h2><div class="log-list" id="activePitfalls"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="daily" class="section">
+      <div class="grid">
+        <div class="card span-5">
+          <h2>Log Training Session</h2>
+          <div class="form">
+            <label>Date</label><input type="date" id="logDate" />
+            <label>Session Type</label><select id="logType"><option>Morning obedience</option><option>Midday precision</option><option>Evening public neutrality</option><option>Long-line recall</option><option>Place/calmness</option><option>Scent work</option><option>Tug obedience</option><option>Recovery day</option></select>
+            <label>Duration</label><input id="logDuration" placeholder="20 minutes" />
+            <label>Intensity</label><select id="logIntensity"><option>Low</option><option>Moderate</option><option>High</option></select>
+            <label>Commands Practiced</label><input id="logCommands" placeholder="Heel, place, recall, leave it" />
+            <label>Wins</label><textarea id="logWins" placeholder="What went well?"></textarea>
+            <label>Struggles</label><textarea id="logStruggles" placeholder="Where did he struggle?"></textarea>
+            <label>Pitfalls Seen</label><textarea id="logPitfalls" placeholder="Pulling, fixation, breaking place, jumping, etc."></textarea>
+            <label>Handler Notes</label><textarea id="logNotes" placeholder="What should change next session?"></textarea>
+            <button class="primary" id="saveLog">Save Session</button>
+          </div>
+        </div>
+        <div class="card span-7">
+          <div class="between"><h2>Session History</h2><button id="clearLogs" class="danger">Clear Logs</button></div>
+          <div class="log-list" id="sessionList"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="standards" class="section">
+      <div class="grid">
+        <div class="card span-12">
+          <h2>Elite Standards Tracker</h2>
+          <p>Mark each standard only when your dog performs it reliably with one cue, no harsh correction, and quick recovery around distractions.</p>
+          <div class="standard-list" id="standardsList"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="plan" class="section">
+      <div class="grid">
+        <div class="card span-4">
+          <h2>12-Week Plan</h2>
+          <p>Select the active week to view goals, drills, and passing standards.</p>
+          <select id="planWeek"></select>
+          <div class="badge-row" id="weekBadges"></div>
+        </div>
+        <div class="card span-8">
+          <h2 id="planTitle"></h2>
+          <div class="plan-list" id="planDetails"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="pitfalls" class="section">
+      <div class="grid">
+        <div class="card span-5">
+          <h2>Add Pitfall / Struggle</h2>
+          <div class="form">
+            <label>Category</label><select id="pitCategory"><option>Pulling</option><option>Dog fixation</option><option>People excitement</option><option>Food distraction</option><option>Toy obsession</option><option>Breaking place</option><option>Recall failure</option><option>Jumping</option><option>Overarousal</option><option>Other</option></select>
+            <label>Severity</label><select id="pitSeverity"><option>Low</option><option>Medium</option><option>High</option></select>
+            <label>Trigger</label><input id="pitTrigger" placeholder="Dogs at 20 feet, dropped food, doorbell..." />
+            <label>What Happened</label><textarea id="pitBody"></textarea>
+            <label>Correction Plan</label><textarea id="pitPlan" placeholder="Increase distance, easier cue, higher reward, reset calmly..."></textarea>
+            <button class="primary" id="savePitfall">Save Pitfall</button>
+          </div>
+        </div>
+        <div class="card span-7">
+          <h2>Struggles & Pitfalls Board</h2>
+          <div class="log-list" id="pitfallList"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="wins" class="section">
+      <div class="grid">
+        <div class="card span-5">
+          <h2>Add Win</h2>
+          <div class="form">
+            <label>Win Type</label><select id="winType"><option>Obedience</option><option>Neutrality</option><option>Recall</option><option>Impulse Control</option><option>Calmness</option><option>Public Manners</option><option>Fitness Outlet</option></select>
+            <label>What Happened</label><textarea id="winBody" placeholder="Example: recalled off a squirrel on long line"></textarea>
+            <label>Why It Matters</label><textarea id="winWhy" placeholder="This shows better impulse control under prey distraction..."></textarea>
+            <button class="primary" id="saveWin">Save Win</button>
+          </div>
+        </div>
+        <div class="card span-7">
+          <h2>Wins Log</h2><div class="log-list" id="winsList"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="backup" class="section">
+      <div class="grid">
+        <div class="card span-6">
+          <h2>Backup / Restore</h2>
+          <p>All data is stored in this browser with localStorage. Export a backup before switching phones, browsers, or GitHub Pages deployments.</p>
+          <div class="row"><button class="primary" id="exportData">Export JSON Backup</button><label class="badge" for="importFile">Import JSON</label><input id="importFile" type="file" accept="application/json" class="hidden" /></div>
+        </div>
+        <div class="card span-6">
+          <h2>Reset</h2>
+          <p>This clears dog profile, logs, standards, wins, and pitfalls from this browser.</p>
+          <button class="danger" id="resetAll">Reset All Data</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>Designed for humane, high-standard obedience: clarity, consistency, reward, neutrality, and calm control.</footer>
+
+<script>
+(function(){
+  const KEY = 'eliteDogTrainingTracker.v1';
+  const today = () => new Date().toISOString().slice(0,10);
+  const uid = () => Math.random().toString(36).slice(2) + Date.now().toString(36);
+
+  const standards = [
+    ['Focused heel', '50–100 steps with turns, pace changes, stops, and auto-sit.'],
+    ['Instant sit/down/stand', 'Responds within 2 seconds on verbal command and hand signal.'],
+    ['Place command', '30–60 minutes indoors or 5–10 minutes outdoors until released.'],
+    ['Long-line recall', 'Comes directly from 30 feet with mild to moderate distractions.'],
+    ['Door control', 'Waits calmly at doors until released.'],
+    ['Leave it', 'Disengages from food, toys, or ground items within 2 seconds.'],
+    ['Dog neutrality', 'Can see another dog at safe distance and reorient to handler.'],
+    ['People neutrality', 'No jumping, barking, pulling, or lunging around people.'],
+    ['Emergency down', 'Drops from motion within 2 seconds.'],
+    ['Handling tolerance', 'Allows ears, paws, mouth, collar, and brushing calmly.'],
+    ['Toy control', 'Takes and outs toy on cue, returns to obedience after reward.'],
+    ['Public routine', 'Completes a full obedience chain in a public setting.']
+  ];
+
+  const plan = [
+    { w:'1–2', title:'Foundation & Engagement', tags:['Name response','Place','Recall'], details:['10/10 name response indoors, 8/10 outside.', 'Sit, down, stand within 2 seconds.', '1-minute place while handler stands nearby.', '20 loose-leash steps without pulling.', '10 happy indoor recalls.'] },
+    { w:'3–4', title:'Precision Obedience', tags:['Focused heel','Auto-sit','Stay'], details:['10–15 focused heel steps indoors.', 'Auto-sit on stop 8/10 times.', '30-second indoor down-stay.', 'Leave it from hand and floor setup.', 'Door control with release cue.'] },
+    { w:'5–6', title:'Impulse Control & Distraction Proofing', tags:['Long line','Toy control','Food refusal'], details:['8/10 recalls from mild outdoor distractions.', '5-minute place indoors and 1 minute outdoors.', 'Out toy within 2 seconds.', 'Ignore dropped food on leash.', 'Calm around people passing at 20 feet.'] },
+    { w:'7–8', title:'Public Manners & Neutrality', tags:['Crowds','Dogs','Handling'], details:['25–50 focused heel steps in public.', 'Neutral with people passing 6–10 feet away.', 'Can see another dog and check back with handler.', 'Calm handling for 2–3 minutes.', 'Calm supervised separation for 1–3 minutes.'] },
+    { w:'9–10', title:'Advanced Control', tags:['Emergency down','Distance','Distraction recall'], details:['Emergency down within 2 seconds from 10 feet.', 'Sit/down/stand from 5–15 feet.', 'Recall past controlled food, toy, and helper distractions.', 'Send to place from 20 feet.', 'Heel past distractions at safe distance.'] },
+    { w:'11–12', title:'Elite Routine', tags:['Chaining','Public test','Recovery'], details:['50-step focused heel.', 'Down-stay while handler walks 20 feet away.', 'Recall to front and finish to heel.', 'Send to place and hold 5 minutes.', 'Toy reward, out, heel again, emergency down, final recall.'] }
+  ];
+
+  const defaultState = {
+    dogName: 'Dalmatian/Pitbull Mix',
+    startDate: today(),
+    currentWeek: '1–2',
+    standards: {},
+    logs: [],
+    pitfalls: [],
+    wins: []
+  };
+  let state = load();
+
+  function load(){
+    try { return { ...defaultState, ...(JSON.parse(localStorage.getItem(KEY)) || {}) }; }
+    catch { return {...defaultState}; }
+  }
+  function save(){ localStorage.setItem(KEY, JSON.stringify(state)); render(); }
+  const $ = id => document.getElementById(id);
+
+  const tabs = [
+    ['dashboard','Dashboard'],['daily','Daily Log'],['standards','Standards'],['plan','12-Week Plan'],['pitfalls','Pitfalls'],['wins','Wins'],['backup','Backup']
+  ];
+
+  function init(){
+    $('tabs').innerHTML = tabs.map(([id,label]) => `<button data-tab="${id}" class="${id==='dashboard'?'active':''}">${label}</button>`).join('');
+    $('tabs').onclick = e => { if(e.target.dataset.tab) showTab(e.target.dataset.tab); };
+    $('currentWeek').innerHTML = plan.map(p=>`<option>${p.w}</option>`).join('');
+    $('planWeek').innerHTML = plan.map(p=>`<option>${p.w}</option>`).join('');
+    $('logDate').value = today();
+
+    $('dogName').oninput = e => { state.dogName = e.target.value; persistOnly(); };
+    $('startDate').oninput = e => { state.startDate = e.target.value; persistOnly(); };
+    $('currentWeek').onchange = e => { state.currentWeek = e.target.value; $('planWeek').value = e.target.value; save(); };
+    $('planWeek').onchange = renderPlan;
+    $('saveLog').onclick = addLog;
+    $('savePitfall').onclick = addPitfall;
+    $('saveWin').onclick = addWin;
+    $('clearLogs').onclick = () => { if(confirm('Clear all session logs?')) { state.logs=[]; save(); } };
+    $('exportData').onclick = exportData;
+    $('importFile').onchange = importData;
+    $('resetAll').onclick = () => { if(confirm('Reset every saved item?')) { state={...defaultState, startDate: today()}; localStorage.removeItem(KEY); save(); } };
+    render();
+  }
+
+  function persistOnly(){ localStorage.setItem(KEY, JSON.stringify(state)); }
+  function showTab(id){
+    document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+    document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active', b.dataset.tab===id));
+    $(id).classList.add('active');
+  }
+
+  function render(){
+    $('dogName').value = state.dogName || '';
+    $('startDate').value = state.startDate || today();
+    $('currentWeek').value = state.currentWeek;
+    $('planWeek').value = state.currentWeek;
+    const complete = standards.filter((_,i)=>state.standards[i]).length;
+    const pct = Math.round((complete / standards.length) * 100);
+    $('sessionsMetric').textContent = state.logs.length;
+    $('standardsMetric').textContent = pct + '%';
+    $('winsMetric').textContent = state.wins.length;
+    $('progressBar').style.width = pct + '%';
+    $('progressText').textContent = `${complete}/${standards.length} standards complete`;
+    renderTodayFocus(); renderStandards(); renderLogs(); renderPitfalls(); renderWins(); renderPlan();
+  }
+
+  function renderTodayFocus(){
+    const wk = plan.find(p=>p.w===state.currentWeek) || plan[0];
+    $('todayFocus').innerHTML = `<div class="item"><div class="item-title">${wk.title}</div>${wk.details.slice(0,3).map(d=>`<span class="pill">${d}</span>`).join('')}</div>`;
+  }
+
+  function renderStandards(){
+    $('standardsList').innerHTML = standards.map(([name,desc], i) => `
+      <div class="item ${state.standards[i]?'done':''}">
+        <div class="checkline">
+          <input type="checkbox" data-standard="${i}" ${state.standards[i]?'checked':''}/>
+          <div><div class="item-title">${name}</div><div class="item-meta">${desc}</div></div>
+          <span class="pill ${state.standards[i]?'good':'warn'}">${state.standards[i]?'Met':'Training'}</span>
+        </div>
+      </div>`).join('');
+    $('standardsList').querySelectorAll('[data-standard]').forEach(cb => cb.onchange = e => { state.standards[e.target.dataset.standard] = e.target.checked; save(); });
+  }
+
+  function addLog(){
+    const log = { id:uid(), date:$('logDate').value || today(), type:$('logType').value, duration:$('logDuration').value, intensity:$('logIntensity').value, commands:$('logCommands').value, wins:$('logWins').value, struggles:$('logStruggles').value, pitfalls:$('logPitfalls').value, notes:$('logNotes').value };
+    state.logs.unshift(log);
+    if(log.wins.trim()) state.wins.unshift({ id:uid(), date:log.date, type:'Session Win', body:log.wins, why:'Captured from daily training log.' });
+    if(log.pitfalls.trim() || log.struggles.trim()) state.pitfalls.unshift({ id:uid(), date:log.date, category:'Session Struggle', severity:log.intensity === 'High' ? 'High' : 'Medium', trigger:log.commands, body:[log.struggles, log.pitfalls].filter(Boolean).join('\n'), plan:log.notes });
+    ['logDuration','logCommands','logWins','logStruggles','logPitfalls','logNotes'].forEach(id=>$(id).value='');
+    save();
+  }
+
+  function renderLogs(){
+    const html = state.logs.map(l => `<div class="item"><div class="between"><div class="item-title">${l.date} · ${l.type}</div><span class="pill">${l.intensity}</span></div><div class="item-meta">${l.duration || 'No duration'} · ${l.commands || 'No commands listed'}</div>${l.wins?`<p><strong>Win:</strong> ${esc(l.wins)}</p>`:''}${l.struggles?`<p><strong>Struggle:</strong> ${esc(l.struggles)}</p>`:''}${l.pitfalls?`<p><strong>Pitfall:</strong> ${esc(l.pitfalls)}</p>`:''}${l.notes?`<p><strong>Next:</strong> ${esc(l.notes)}</p>`:''}<button data-del-log="${l.id}" class="danger">Delete</button></div>`).join('') || '<p>No sessions logged yet.</p>';
+    $('sessionList').innerHTML = html;
+    $('sessionList').querySelectorAll('[data-del-log]').forEach(b=>b.onclick=e=>{ state.logs=state.logs.filter(l=>l.id!==e.target.dataset.delLog); save(); });
+    $('recentWins').innerHTML = state.wins.slice(0,4).map(winCard).join('') || '<p>No wins yet.</p>';
+    $('activePitfalls').innerHTML = state.pitfalls.slice(0,4).map(pitCard).join('') || '<p>No pitfalls yet.</p>';
+  }
+
+  function addPitfall(){
+    state.pitfalls.unshift({ id:uid(), date:today(), category:$('pitCategory').value, severity:$('pitSeverity').value, trigger:$('pitTrigger').value, body:$('pitBody').value, plan:$('pitPlan').value });
+    ['pitTrigger','pitBody','pitPlan'].forEach(id=>$(id).value=''); save();
+  }
+  function renderPitfalls(){
+    $('pitfallList').innerHTML = state.pitfalls.map(pitCard).join('') || '<p>No pitfalls logged.</p>';
+    $('pitfallList').querySelectorAll('[data-del-pit]').forEach(b=>b.onclick=e=>{ state.pitfalls=state.pitfalls.filter(p=>p.id!==e.target.dataset.delPit); save(); });
+  }
+  function pitCard(p){
+    const cls = p.severity === 'High' ? 'bad' : p.severity === 'Medium' ? 'warn' : '';
+    return `<div class="item ${cls}"><div class="between"><div class="item-title">${esc(p.category)} · ${p.date}</div><span class="pill ${cls}">${p.severity}</span></div><div class="item-meta">Trigger: ${esc(p.trigger || 'Not listed')}</div><p>${esc(p.body || '')}</p>${p.plan?`<p><strong>Plan:</strong> ${esc(p.plan)}</p>`:''}<button data-del-pit="${p.id}" class="danger">Resolve/Delete</button></div>`;
+  }
+
+  function addWin(){
+    state.wins.unshift({ id:uid(), date:today(), type:$('winType').value, body:$('winBody').value, why:$('winWhy').value });
+    ['winBody','winWhy'].forEach(id=>$(id).value=''); save();
+  }
+  function renderWins(){
+    $('winsList').innerHTML = state.wins.map(winCard).join('') || '<p>No wins logged.</p>';
+    $('winsList').querySelectorAll('[data-del-win]').forEach(b=>b.onclick=e=>{ state.wins=state.wins.filter(w=>w.id!==e.target.dataset.delWin); save(); });
+  }
+  function winCard(w){ return `<div class="item done"><div class="between"><div class="item-title">${esc(w.type)} · ${w.date}</div><span class="pill good">Win</span></div><p>${esc(w.body || '')}</p>${w.why?`<p><strong>Why it matters:</strong> ${esc(w.why)}</p>`:''}<button data-del-win="${w.id}" class="danger">Delete</button></div>`; }
+
+  function renderPlan(){
+    const wk = plan.find(p=>p.w===$('planWeek').value) || plan[0];
+    $('planTitle').textContent = `Weeks ${wk.w}: ${wk.title}`;
+    $('weekBadges').innerHTML = wk.tags.map(t=>`<span class="badge">${t}</span>`).join('');
+    $('planDetails').innerHTML = wk.details.map(d=>`<div class="item"><div class="item-title">Passing Standard</div><div class="item-meta">${d}</div></div>`).join('');
+  }
+
+  function exportData(){
+    const blob = new Blob([JSON.stringify(state, null, 2)], {type:'application/json'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `dog-training-backup-${today()}.json`;
+    a.click(); URL.revokeObjectURL(a.href);
+  }
+  function importData(e){
+    const file = e.target.files[0]; if(!file) return;
+    const reader = new FileReader();
+    reader.onload = () => { try { state = { ...defaultState, ...JSON.parse(reader.result) }; save(); alert('Backup imported.'); } catch { alert('Import failed.'); } };
+    reader.readAsText(file);
+  }
+  function esc(str){ return String(str||'').replace(/[&<>'"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c])); }
+
+  init();
+})();
+</script>
+</body>
+</html>
