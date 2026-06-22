@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Elite Dog Training Tracker</title>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --panel: #161b22;
+      --panel2: #1f2630;
+      --panel3: #252d38;
+      --text: #f0f6fc;
+      --muted: #8b949e;
+      --line: #30363d;
+      --accent: #f2c94c;
+      --accent2: #58a6ff;
+      --good: #3fb950;
+      --bad: #f85149;
+      --warn: #d29922;
+      --shadow: 0 18px 50px rgba(0,0,0,.35);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at 20% 0%, rgba(242,201,76,.18), transparent 28%),
+        radial-gradient(circle at 90% 20%, rgba(88,166,255,.16), transparent 28%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    header {
+      padding: 28px 18px 16px;
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1.35fr .85fr;
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .hero-card, .card {
+      background: linear-gradient(180deg, rgba(22,27,34,.96), rgba(22,27,34,.88));
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .hero-card { padding: 24px; }
+    h1 { margin: 0 0 8px; font-size: clamp(2rem, 5vw, 4rem); letter-spacing: -0.06em; line-height: .98; }
+    h2 { margin: 0 0 14px; font-size: 1.25rem; }
+    h3 { margin: 0 0 10px; font-size: 1rem; color: var(--accent); }
+    p { color: var(--muted); line-height: 1.5; }
+    .subtitle { max-width: 760px; margin: 0; font-size: 1.05rem; }
+
+    .dog-profile { padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+    .badge-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .badge {
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.04);
+      color: var(--text);
+      padding: 8px 10px;
+      border-radius: 999px;
+      font-size: .85rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .badge.good { border-color: rgba(63,185,80,.45); color: #8ff0a4; }
+    .badge.warn { border-color: rgba(210,153,34,.45); color: #ffd479; }
+    .badge.bad { border-color: rgba(248,81,73,.45); color: #ff9b95; }
+    .badge.accent { border-color: rgba(242,201,76,.55); color: #ffe27a; }
+
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      backdrop-filter: blur(14px);
+      background: rgba(13,17,23,.78);
+      border-bottom: 1px solid var(--line);
+    }
+    .tabs { max-width: 1180px; margin: 0 auto; padding: 10px 18px; display: flex; gap: 8px; overflow-x: auto; }
+    button, input, select, textarea { font: inherit; }
+    button {
+      border: 1px solid var(--line);
+      background: var(--panel2);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: .15s ease;
+      white-space: nowrap;
+    }
+    button:hover { transform: translateY(-1px); border-color: rgba(242,201,76,.55); }
+    button.primary { background: linear-gradient(135deg, #f2c94c, #e89b2c); color: #16110a; border: 0; font-weight: 800; }
+    button.danger { border-color: rgba(248,81,73,.5); color: #ff9b95; }
+    button.success { border-color: rgba(63,185,80,.5); color: #8ff0a4; }
+    button.ghost { background: rgba(255,255,255,.035); }
+    button.active { background: var(--accent); color: #16110a; border-color: transparent; font-weight: 800; }
+    button.small { padding: 7px 9px; font-size: .82rem; }
+
+    main { max-width: 1180px; margin: 0 auto; padding: 18px; }
+    .grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 16px; }
+    .card { padding: 18px; }
+    .span-3 { grid-column: span 3; }
+    .span-4 { grid-column: span 4; }
+    .span-5 { grid-column: span 5; }
+    .span-6 { grid-column: span 6; }
+    .span-7 { grid-column: span 7; }
+    .span-8 { grid-column: span 8; }
+    .span-9 { grid-column: span 9; }
+    .span-12 { grid-column: span 12; }
+
+    .metric { font-size: 2.2rem; font-weight: 900; letter-spacing: -0.05em; margin: 4px 0; }
+    .metric-label { color: var(--muted); font-size: .9rem; }
+    .progress-shell { width: 100%; height: 12px; background: rgba(255,255,255,.08); border-radius: 999px; overflow: hidden; border: 1px solid var(--line); }
+    .progress-bar { height: 100%; background: linear-gradient(90deg, var(--accent), var(--good)); width: 0%; transition: .3s; }
+
+    .form { display: grid; gap: 10px; }
+    label { color: var(--muted); font-size: .85rem; }
+    input, select, textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      background: #0d1117;
+      color: var(--text);
+      padding: 11px 12px;
+      border-radius: 12px;
+      outline: none;
+    }
+    textarea { min-height: 92px; resize: vertical; }
+    input:focus, select:focus, textarea:focus { border-color: var(--accent2); }
+
+    .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .between { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .muted { color: var(--muted); }
+    .tiny { font-size: .82rem; }
+    .hidden { display: none !important; }
+    .section { display: none; }
+    .section.active { display: block; }
+
+    .step-card {
+      border: 1px solid rgba(242,201,76,.35);
+      background: linear-gradient(180deg, rgba(242,201,76,.08), rgba(255,255,255,.03));
+    }
+    .step-title { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+    .step-num {
+      width: 30px; height: 30px; border-radius: 999px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--accent); color: #16110a; font-weight: 900;
+      flex: 0 0 auto;
+    }
+    .helper { margin-top: -5px; margin-bottom: 12px; }
+
+    .standard-list, .log-list, .plan-list, .selection-list { display: grid; gap: 10px; }
+    .standard-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; }
+    .item {
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.035);
+      border-radius: 14px;
+      padding: 13px;
+    }
+    .item.done { border-color: rgba(63,185,80,.55); background: rgba(63,185,80,.08); }
+    .item.warn { border-color: rgba(210,153,34,.55); background: rgba(210,153,34,.07); }
+    .item.bad { border-color: rgba(248,81,73,.45); background: rgba(248,81,73,.06); }
+    .item.selected { border-color: rgba(242,201,76,.7); background: rgba(242,201,76,.08); }
+    .item-title { font-weight: 800; margin-bottom: 5px; }
+    .item-meta { color: var(--muted); font-size: .86rem; }
+    .checkline { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: start; }
+    input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--accent); }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 8px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.06);
+      border: 1px solid var(--line);
+      color: var(--muted);
+      font-size: .78rem;
+      margin: 3px 4px 3px 0;
+    }
+    .pill.good { color: #8ff0a4; border-color: rgba(63,185,80,.45); }
+    .pill.bad { color: #ff9b95; border-color: rgba(248,81,73,.45); }
+    .pill.warn { color: #ffd479; border-color: rgba(210,153,34,.45); }
+    .pill.accent { color: #ffe27a; border-color: rgba(242,201,76,.55); }
+
+    .task-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    .task-actions button { padding: 8px 10px; font-size: .86rem; }
+    .toast {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 20;
+      max-width: min(420px, calc(100vw - 36px));
+      border: 1px solid rgba(63,185,80,.55);
+      background: rgba(22,27,34,.96);
+      color: var(--text);
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+      padding: 12px 14px;
+    }
+    .empty {
+      border: 1px dashed rgba(139,148,158,.45);
+      border-radius: 14px;
+      padding: 16px;
+      color: var(--muted);
+      background: rgba(255,255,255,.025);
+    }
+    .today-summary {
+      display: grid;
+      gap: 8px;
+      padding: 12px;
+      border-radius: 14px;
+      background: rgba(88,166,255,.08);
+      border: 1px solid rgba(88,166,255,.25);
+    }
+    .divider { height: 1px; background: var(--line); margin: 14px 0; }
+
+    footer { max-width: 1180px; margin: 0 auto; padding: 30px 18px 50px; color: var(--muted); }
+
+    @media (max-width: 900px) {
+      .hero, .grid, .standard-grid { grid-template-columns: 1fr; }
+      .span-3, .span-4, .span-5, .span-6, .span-7, .span-8, .span-9, .span-12 { grid-column: span 1; }
+      .between { align-items: flex-start; flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="hero">
+      <section class="hero-card">
+        <div class="badge-row"><span class="badge good">Elite Obedience</span><span class="badge warn">Impulse Control</span><span class="badge accent">Today-first UI</span><span class="badge">Local Save</span></div>
+        <h1>Dog Training Command Center</h1>
+        <p class="subtitle">Choose today’s standards, train them, auto-log completions, and track standards, pitfalls, struggles, and wins for a 2-year-old Dalmatian/American Pitbull mix.</p>
+      </section>
+      <section class="dog-profile">
+        <h2>Dog Profile</h2>
+        <div class="form">
+          <label>Name</label><input id="dogName" placeholder="Dog name" />
+          <label>Program Start Date</label><input id="startDate" type="date" />
+          <label>Current Training Week</label><select id="currentWeek"></select>
+        </div>
+      </section>
+    </div>
+  </header>
+
+  <nav><div class="tabs" id="tabs"></div></nav>
+
+  <main>
+    <section id="todayTab" class="section active">
+      <div class="grid">
+        <div class="card span-3"><div class="metric" id="todaySelectedMetric">0</div><div class="metric-label">Standards selected for today</div></div>
+        <div class="card span-3"><div class="metric" id="sessionsMetric">0</div><div class="metric-label">Logged sessions</div></div>
+        <div class="card span-3"><div class="metric" id="standardsMetric">0%</div><div class="metric-label">Standards complete</div></div>
+        <div class="card span-3"><div class="metric" id="winsMetric">0</div><div class="metric-label">Wins recorded</div></div>
+
+        <div class="card span-12">
+          <div class="between"><h2>Program Progress</h2><span class="muted tiny" id="progressText"></span></div>
+          <div class="progress-shell"><div class="progress-bar" id="progressBar"></div></div>
+        </div>
+
+        <div class="card step-card span-7">
+          <div class="step-title"><span class="step-num">1</span><h2>Choose Today’s Standards</h2></div>
+          <p class="helper">This is the main selector. Tap <strong>Practice Today</strong> on the standards you want to work. They will show up in the log and completion area automatically.</p>
+          <div class="row">
+            <button class="primary" id="selectRecommended">Use Current Week Recommendations</button>
+            <button class="ghost" id="clearTodayStandards">Clear Today</button>
+          </div>
+          <div class="divider"></div>
+          <div class="standard-grid" id="todayStandardChooser"></div>
+        </div>
+
+        <div class="card step-card span-5">
+          <div class="step-title"><span class="step-num">2</span><h2>Today’s Selected Work</h2></div>
+          <div id="selectedStandardsPanel"></div>
+          <div class="divider"></div>
+          <h3>Current Week Focus</h3>
+          <div id="todayFocus"></div>
+        </div>
+
+        <div class="card step-card span-5">
+          <div class="step-title"><span class="step-num">3</span><h2>Quick Complete</h2></div>
+          <p class="helper">After a training task is finished, tap one button to create a daily log entry and win.</p>
+          <div class="selection-list" id="quickCompleteList"></div>
+        </div>
+
+        <div class="card step-card span-7">
+          <div class="step-title"><span class="step-num">4</span><h2>Daily Log</h2></div>
+          <div class="today-summary" id="logSelectedSummary"></div>
+          <div class="form" style="margin-top:12px;">
+            <label>Date</label><input type="date" id="logDate" />
+            <label>Session Type</label><select id="logType"><option>Morning obedience</option><option>Midday precision</option><option>Evening public neutrality</option><option>Long-line recall</option><option>Place/calmness</option><option>Scent work</option><option>Tug obedience</option><option>Recovery day</option></select>
+            <label>Duration</label><input id="logDuration" placeholder="20 minutes" />
+            <label>Intensity</label><select id="logIntensity"><option>Low</option><option>Moderate</option><option>High</option></select>
+            <label>Commands Practiced</label><input id="logCommands" placeholder="Heel, place, recall, leave it" />
+            <div class="row"><button class="ghost" id="fillCommandsFromSelected" type="button">Fill Commands from Today’s Standards</button></div>
+            <label>Wins</label><textarea id="logWins" placeholder="What went well?"></textarea>
+            <label>Struggles</label><textarea id="logStruggles" placeholder="Where did he struggle?"></textarea>
+            <label>Pitfalls Seen</label><textarea id="logPitfalls" placeholder="Pulling, fixation, breaking place, jumping, etc."></textarea>
+            <label>Handler Notes</label><textarea id="logNotes" placeholder="What should change next session?"></textarea>
+            <button class="primary" id="saveLog">Save Session</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="standards" class="section">
+      <div class="grid">
+        <div class="card span-12">
+          <div class="between">
+            <div>
+              <h2>Standards Library</h2>
+              <p>Use this page when you want the full list. <strong>Practice Today</strong> selects a standard for today. <strong>Met</strong> means the standard is reliably achieved.</p>
+            </div>
+            <button class="primary" data-go-today="true">Go to Today’s Plan</button>
+          </div>
+          <div class="standard-list" id="standardsList"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="plan" class="section">
+      <div class="grid">
+        <div class="card span-4">
+          <h2>12-Week Plan</h2>
+          <p>Select the active week to view goals, drills, and passing standards.</p>
+          <select id="planWeek"></select>
+          <div class="badge-row" id="weekBadges"></div>
+        </div>
+        <div class="card span-8">
+          <h2 id="planTitle"></h2>
+          <div class="plan-list" id="planDetails"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="history" class="section">
+      <div class="grid">
+        <div class="card span-12">
+          <div class="between"><h2>Session History</h2><button id="clearLogs" class="danger">Clear Logs</button></div>
+          <div class="log-list" id="sessionList"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="pitfalls" class="section">
+      <div class="grid">
+        <div class="card span-5">
+          <h2>Add Pitfall / Struggle</h2>
+          <div class="form">
+            <label>Category</label><select id="pitCategory"><option>Pulling</option><option>Dog fixation</option><option>People excitement</option><option>Food distraction</option><option>Toy obsession</option><option>Breaking place</option><option>Recall failure</option><option>Jumping</option><option>Overarousal</option><option>Other</option></select>
+            <label>Severity</label><select id="pitSeverity"><option>Low</option><option>Medium</option><option>High</option></select>
+            <label>Trigger</label><input id="pitTrigger" placeholder="Dogs at 20 feet, dropped food, doorbell..." />
+            <label>What Happened</label><textarea id="pitBody"></textarea>
+            <label>Correction Plan</label><textarea id="pitPlan" placeholder="Increase distance, easier cue, higher reward, reset calmly..."></textarea>
+            <button class="primary" id="savePitfall">Save Pitfall</button>
+          </div>
+        </div>
+        <div class="card span-7">
+          <h2>Struggles & Pitfalls Board</h2>
+          <div class="log-list" id="pitfallList"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="wins" class="section">
+      <div class="grid">
+        <div class="card span-5">
+          <h2>Add Win</h2>
+          <div class="form">
+            <label>Win Type</label><select id="winType"><option>Obedience</option><option>Neutrality</option><option>Recall</option><option>Impulse Control</option><option>Calmness</option><option>Public Manners</option><option>Fitness Outlet</option></select>
+            <label>What Happened</label><textarea id="winBody" placeholder="Example: recalled off a squirrel on long line"></textarea>
+            <label>Why It Matters</label><textarea id="winWhy" placeholder="This shows better impulse control under prey distraction..."></textarea>
+            <button class="primary" id="saveWin">Save Win</button>
+          </div>
+        </div>
+        <div class="card span-7">
+          <h2>Wins Log</h2><div class="log-list" id="winsList"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="backup" class="section">
+      <div class="grid">
+        <div class="card span-6">
+          <h2>Backup / Restore</h2>
+          <p>All data is stored in this browser with localStorage. Export a backup before switching phones, browsers, or GitHub Pages deployments.</p>
+          <div class="row"><button class="primary" id="exportData">Export JSON Backup</button><label class="badge" for="importFile">Import JSON</label><input id="importFile" type="file" accept="application/json" class="hidden" /></div>
+        </div>
+        <div class="card span-6">
+          <h2>Reset</h2>
+          <p>This clears dog profile, logs, standards, wins, and pitfalls from this browser.</p>
+          <button class="danger" id="resetAll">Reset All Data</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <footer>Designed for humane, high-standard obedience: clarity, consistency, reward, neutrality, and calm control.</footer>
+
+<script>
+(function(){
+  const KEY = 'eliteDogTrainingTracker.v1';
+  const today = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0,10); };
+  const uid = () => Math.random().toString(36).slice(2) + Date.now().toString(36);
+
+  const standards = [
+    ['Focused heel', '50–100 steps with turns, pace changes, stops, and auto-sit.'],
+    ['Instant sit/down/stand', 'Responds within 2 seconds on verbal command and hand signal.'],
+    ['Place command', '30–60 minutes indoors or 5–10 minutes outdoors until released.'],
+    ['Long-line recall', 'Comes directly from 30 feet with mild to moderate distractions.'],
+    ['Door control', 'Waits calmly at doors until released.'],
+    ['Leave it', 'Disengages from food, toys, or ground items within 2 seconds.'],
+    ['Dog neutrality', 'Can see another dog at safe distance and reorient to handler.'],
+    ['People neutrality', 'No jumping, barking, pulling, or lunging around people.'],
+    ['Emergency down', 'Drops from motion within 2 seconds.'],
+    ['Handling tolerance', 'Allows ears, paws, mouth, collar, and brushing calmly.'],
+    ['Toy control', 'Takes and outs toy on cue, returns to obedience after reward.'],
+    ['Public routine', 'Completes a full obedience chain in a public setting.']
+  ];
+
+  const plan = [
+    { w:'1–2', title:'Foundation & Engagement', tags:['Name response','Place','Recall'], recommended:[1,2,3], details:['10/10 name response indoors, 8/10 outside.', 'Sit, down, stand within 2 seconds.', '1-minute place while handler stands nearby.', '20 loose-leash steps without pulling.', '10 happy indoor recalls.'] },
+    { w:'3–4', title:'Precision Obedience', tags:['Focused heel','Auto-sit','Stay'], recommended:[0,1,2,4,5], details:['10–15 focused heel steps indoors.', 'Auto-sit on stop 8/10 times.', '30-second indoor down-stay.', 'Leave it from hand and floor setup.', 'Door control with release cue.'] },
+    { w:'5–6', title:'Impulse Control & Distraction Proofing', tags:['Long line','Toy control','Food refusal'], recommended:[3,5,10,7,2], details:['8/10 recalls from mild outdoor distractions.', '5-minute place indoors and 1 minute outdoors.', 'Out toy within 2 seconds.', 'Ignore dropped food on leash.', 'Calm around people passing at 20 feet.'] },
+    { w:'7–8', title:'Public Manners & Neutrality', tags:['Crowds','Dogs','Handling'], recommended:[0,6,7,9,2], details:['25–50 focused heel steps in public.', 'Neutral with people passing 6–10 feet away.', 'Can see another dog and check back with handler.', 'Calm handling for 2–3 minutes.', 'Calm supervised separation for 1–3 minutes.'] },
+    { w:'9–10', title:'Advanced Control', tags:['Emergency down','Distance','Distraction recall'], recommended:[8,1,3,2,0], details:['Emergency down within 2 seconds from 10 feet.', 'Sit/down/stand from 5–15 feet.', 'Recall past controlled food, toy, and helper distractions.', 'Send to place from 20 feet.', 'Heel past distractions at safe distance.'] },
+    { w:'11–12', title:'Elite Routine', tags:['Chaining','Public test','Recovery'], recommended:[0,1,2,3,8,10,11], details:['50-step focused heel.', 'Down-stay while handler walks 20 feet away.', 'Recall to front and finish to heel.', 'Send to place and hold 5 minutes.', 'Toy reward, out, heel again, emergency down, final recall.'] }
+  ];
+
+  const defaultState = {
+    dogName: 'Dalmatian/Pitbull Mix',
+    startDate: today(),
+    currentWeek: '1–2',
+    standards: {},
+    selectedStandards: {},
+    taskCompletions: {},
+    logs: [],
+    pitfalls: [],
+    wins: []
+  };
+  let state = load();
+
+  function load(){
+    try { return normalize({ ...defaultState, ...(JSON.parse(localStorage.getItem(KEY)) || {}) }); }
+    catch { return normalize({...defaultState}); }
+  }
+  function normalize(s){
+    s.standards = s.standards || {};
+    s.selectedStandards = s.selectedStandards || {};
+    s.taskCompletions = s.taskCompletions || {};
+    s.logs = Array.isArray(s.logs) ? s.logs : [];
+    s.pitfalls = Array.isArray(s.pitfalls) ? s.pitfalls : [];
+    s.wins = Array.isArray(s.wins) ? s.wins : [];
+    return s;
+  }
+  function save(){ state = normalize(state); localStorage.setItem(KEY, JSON.stringify(state)); render(); }
+  function persistOnly(){ localStorage.setItem(KEY, JSON.stringify(normalize(state))); }
+  const $ = id => document.getElementById(id);
+
+  const tabs = [
+    ['todayTab','Today'],['standards','Standards'],['plan','12-Week Plan'],['history','History'],['pitfalls','Pitfalls'],['wins','Wins'],['backup','Backup']
+  ];
+
+  function init(){
+    $('tabs').innerHTML = tabs.map(([id,label]) => `<button data-tab="${id}" class="${id==='todayTab'?'active':''}">${label}</button>`).join('');
+    $('tabs').onclick = e => { if(e.target.dataset.tab) showTab(e.target.dataset.tab); };
+    $('currentWeek').innerHTML = plan.map(p=>`<option>${p.w}</option>`).join('');
+    $('planWeek').innerHTML = plan.map(p=>`<option>${p.w}</option>`).join('');
+    $('logDate').value = today();
+
+    $('dogName').oninput = e => { state.dogName = e.target.value; persistOnly(); };
+    $('startDate').oninput = e => { state.startDate = e.target.value; persistOnly(); };
+    $('currentWeek').onchange = e => { state.currentWeek = e.target.value; $('planWeek').value = e.target.value; save(); };
+    $('planWeek').onchange = renderPlan;
+    $('logDate').onchange = () => { renderSelectedPanels(); };
+    $('saveLog').onclick = addLog;
+    $('savePitfall').onclick = addPitfall;
+    $('saveWin').onclick = addWin;
+    $('clearLogs').onclick = () => { if(confirm('Clear all session logs and task-completion badges?')) { state.logs=[]; state.taskCompletions={}; save(); } };
+    $('exportData').onclick = exportData;
+    $('importFile').onchange = importData;
+    $('resetAll').onclick = () => { if(confirm('Reset every saved item?')) { state={...defaultState, startDate: today()}; localStorage.removeItem(KEY); save(); } };
+    $('selectRecommended').onclick = selectRecommendedStandards;
+    $('clearTodayStandards').onclick = () => { setSelectedForDate(today(), []); save(); showToast('Today’s standards cleared.'); };
+    $('fillCommandsFromSelected').onclick = fillCommandsFromSelected;
+    document.querySelectorAll('[data-go-today]').forEach(b => b.onclick = () => showTab('todayTab'));
+    render();
+  }
+
+  function showTab(id){
+    document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+    document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active', b.dataset.tab===id));
+    $(id).classList.add('active');
+    window.scrollTo({top: 0, behavior: 'smooth'});
+  }
+
+  function selectedForDate(date=today()){
+    const raw = state.selectedStandards?.[date];
+    return Array.isArray(raw) ? raw.map(Number).filter(i => standards[i]) : [];
+  }
+  function setSelectedForDate(date, list){
+    state.selectedStandards = state.selectedStandards || {};
+    state.selectedStandards[date] = [...new Set(list.map(Number).filter(i => standards[i]))];
+  }
+  function isSelectedToday(i){ return selectedForDate(today()).includes(Number(i)); }
+  function togglePracticeToday(i){
+    const date = today();
+    const list = selectedForDate(date);
+    const idx = Number(i);
+    const next = list.includes(idx) ? list.filter(x=>x!==idx) : [...list, idx];
+    setSelectedForDate(date, next);
+    save();
+    showToast(list.includes(idx) ? 'Removed from today’s standards.' : 'Added to today’s standards.');
+  }
+  function selectRecommendedStandards(){
+    const wk = plan.find(p=>p.w===state.currentWeek) || plan[0];
+    setSelectedForDate(today(), wk.recommended);
+    save();
+    showToast('Current week recommendations selected for today.');
+  }
+
+  function render(){
+    $('dogName').value = state.dogName || '';
+    $('startDate').value = state.startDate || today();
+    $('currentWeek').value = state.currentWeek;
+    $('planWeek').value = state.currentWeek;
+    const complete = standards.filter((_,i)=>state.standards[i]).length;
+    const pct = Math.round((complete / standards.length) * 100);
+    $('todaySelectedMetric').textContent = selectedForDate(today()).length;
+    $('sessionsMetric').textContent = state.logs.length;
+    $('standardsMetric').textContent = pct + '%';
+    $('winsMetric').textContent = state.wins.length;
+    $('progressBar').style.width = pct + '%';
+    $('progressText').textContent = `${complete}/${standards.length} standards met`;
+    renderTodayFocus(); renderTodayChooser(); renderSelectedPanels(); renderStandards(); renderLogs(); renderPitfalls(); renderWins(); renderPlan();
+  }
+
+  function renderTodayFocus(){
+    const wk = plan.find(p=>p.w===state.currentWeek) || plan[0];
+    $('todayFocus').innerHTML = `<div class="item"><div class="item-title">Weeks ${wk.w}: ${wk.title}</div>${wk.details.slice(0,3).map(d=>`<span class="pill">${esc(d)}</span>`).join('')}</div>`;
+  }
+
+  function renderTodayChooser(){
+    $('todayStandardChooser').innerHTML = standards.map((s,i)=>standardSelectCard(i, true)).join('');
+    $('todayStandardChooser').querySelectorAll('[data-toggle-today]').forEach(b => b.onclick = e => togglePracticeToday(e.target.dataset.toggleToday));
+    $('todayStandardChooser').querySelectorAll('[data-complete-standard]').forEach(b => b.onclick = e => completeStandardTask(e.target.dataset.completeStandard));
+  }
+
+  function standardSelectCard(i, compact=false){
+    const [name, desc] = standards[i];
+    const selected = isSelectedToday(i);
+    const met = !!state.standards[i];
+    const loggedToday = !!state.taskCompletions?.[`standard:${i}:${today()}`];
+    return `<div class="item ${selected?'selected':''} ${met?'done':''}">
+      <div class="between">
+        <div>
+          <div class="item-title">${esc(name)}</div>
+          <div class="item-meta">${esc(desc)}</div>
+        </div>
+        <span class="pill ${met?'good':selected?'accent':'warn'}">${met?'Met':selected?'Today':'Not selected'}</span>
+      </div>
+      <div class="task-actions">
+        <button class="${selected?'primary':'ghost'}" data-toggle-today="${i}">${selected?'Selected for Today':'Practice Today'}</button>
+        <button class="success" data-complete-standard="${i}">${loggedToday?'Log Again':'Complete + Auto-Log'}</button>
+      </div>
+    </div>`;
+  }
+
+  function renderSelectedPanels(){
+    const selected = selectedForDate(today());
+    const selectedForLogDate = selectedForDate($('logDate')?.value || today());
+
+    $('selectedStandardsPanel').innerHTML = selected.length ?
+      `<div class="selection-list">${selected.map(i => {
+        const [name, desc] = standards[i];
+        return `<div class="item selected"><div class="between"><div><div class="item-title">${esc(name)}</div><div class="item-meta">${esc(desc)}</div></div><span class="pill accent">Today</span></div><div class="task-actions"><button class="success" data-selected-complete="${i}">Complete + Auto-Log</button><button class="ghost" data-remove-selected="${i}">Remove</button></div></div>`;
+      }).join('')}</div>` :
+      `<div class="empty">No standards selected yet. Use Step 1, or tap <strong>Use Current Week Recommendations</strong>.</div>`;
+
+    $('quickCompleteList').innerHTML = selected.length ?
+      selected.map(i => {
+        const [name, desc] = standards[i];
+        const loggedToday = !!state.taskCompletions?.[`standard:${i}:${today()}`];
+        return `<div class="item ${loggedToday?'done':'selected'}"><div class="between"><div><div class="item-title">${esc(name)}</div><div class="item-meta">${esc(desc)}</div></div>${loggedToday?'<span class="pill good">Logged today</span>':'<span class="pill accent">Ready</span>'}</div><div class="task-actions"><button class="success" data-selected-complete="${i}">${loggedToday?'Log Again':'Complete + Auto-Log'}</button></div></div>`;
+      }).join('') :
+      `<div class="empty">Select standards first. This area will become your one-tap completion checklist.</div>`;
+
+    $('logSelectedSummary').innerHTML = selectedForLogDate.length ?
+      `<div><strong>Standards in this log:</strong></div><div>${selectedForLogDate.map(i=>`<span class="pill accent">${esc(standards[i][0])}</span>`).join('')}</div>` :
+      `<div><strong>Standards in this log:</strong></div><div class="muted tiny">None selected for this date yet.</div>`;
+
+    document.querySelectorAll('[data-selected-complete]').forEach(b => b.onclick = e => completeStandardTask(e.target.dataset.selectedComplete));
+    document.querySelectorAll('[data-remove-selected]').forEach(b => b.onclick = e => togglePracticeToday(e.target.dataset.removeSelected));
+  }
+
+  function renderStandards(){
+    $('standardsList').innerHTML = standards.map(([name,desc], i) => {
+      const selected = isSelectedToday(i);
+      const loggedToday = !!state.taskCompletions?.[`standard:${i}:${today()}`];
+      return `
+      <div class="item ${state.standards[i]?'done':''} ${selected?'selected':''}">
+        <div class="checkline">
+          <input type="checkbox" data-standard="${i}" ${state.standards[i]?'checked':''}/>
+          <div>
+            <div class="item-title">${esc(name)}</div>
+            <div class="item-meta">${esc(desc)}</div>
+            <div class="task-actions">
+              <button class="${selected?'primary':'ghost'}" data-toggle-today="${i}">${selected?'Selected for Today':'Practice Today'}</button>
+              <button class="success" data-standard-log="${i}">${loggedToday ? 'Log Again' : 'Complete + Auto-Log'}</button>
+              ${loggedToday ? '<span class="pill good">Logged today</span>' : ''}
+            </div>
+          </div>
+          <span class="pill ${state.standards[i]?'good':selected?'accent':'warn'}">${state.standards[i]?'Met':selected?'Today':'Training'}</span>
+        </div>
+      </div>`;
+    }).join('');
+    $('standardsList').querySelectorAll('[data-standard]').forEach(cb => cb.onchange = e => { state.standards[e.target.dataset.standard] = e.target.checked; save(); });
+    $('standardsList').querySelectorAll('[data-standard-log]').forEach(b => b.onclick = e => completeStandardTask(e.target.dataset.standardLog));
+    $('standardsList').querySelectorAll('[data-toggle-today]').forEach(b => b.onclick = e => togglePracticeToday(e.target.dataset.toggleToday));
+  }
+
+  function fillCommandsFromSelected(){
+    const list = selectedForDate($('logDate').value || today()).map(i=>standards[i][0]);
+    if(!list.length){ showToast('No standards selected for that date yet.'); return; }
+    $('logCommands').value = list.join(', ');
+    showToast('Commands filled from selected standards.');
+  }
+
+  function addLog(){
+    const logDate = $('logDate').value || today();
+    const selectedNames = selectedForDate(logDate).map(i=>standards[i][0]);
+    const log = {
+      id:uid(),
+      date:logDate,
+      type:$('logType').value,
+      duration:$('logDuration').value,
+      intensity:$('logIntensity').value,
+      commands:$('logCommands').value || selectedNames.join(', '),
+      standardsWorked:selectedNames,
+      wins:$('logWins').value,
+      struggles:$('logStruggles').value,
+      pitfalls:$('logPitfalls').value,
+      notes:$('logNotes').value
+    };
+    state.logs.unshift(log);
+    if(log.wins.trim()) state.wins.unshift({ id:uid(), date:log.date, type:'Session Win', body:log.wins, why:'Captured from daily training log.' });
+    if(log.pitfalls.trim() || log.struggles.trim()) state.pitfalls.unshift({ id:uid(), date:log.date, category:'Session Struggle', severity:log.intensity === 'High' ? 'High' : 'Medium', trigger:log.commands, body:[log.struggles, log.pitfalls].filter(Boolean).join('\n'), plan:log.notes });
+    ['logDuration','logCommands','logWins','logStruggles','logPitfalls','logNotes'].forEach(id=>$(id).value='');
+    save();
+    showToast('Session saved.');
+  }
+
+  function completePlanTask(taskIndex){
+    const wk = plan.find(p=>p.w===$('planWeek').value) || plan[0];
+    const detail = wk.details[taskIndex];
+    if(!detail) return;
+    const title = `Weeks ${wk.w}: ${wk.title}`;
+    autoLogTask({
+      key: `plan:${wk.w}:${taskIndex}:${today()}`,
+      type: 'Plan task completed',
+      commands: wk.tags.join(', '),
+      title,
+      detail,
+      source: '12-week plan'
+    });
+  }
+
+  function completeStandardTask(standardIndex){
+    const pair = standards[standardIndex];
+    if(!pair) return;
+    const [name, desc] = pair;
+    state.standards[standardIndex] = true;
+    const selected = selectedForDate(today());
+    if(!selected.includes(Number(standardIndex))) setSelectedForDate(today(), [...selected, Number(standardIndex)]);
+    autoLogTask({
+      key: `standard:${standardIndex}:${today()}`,
+      type: 'Standard completed',
+      commands: name,
+      title: name,
+      detail: desc,
+      source: 'standards tracker'
+    });
+  }
+
+  function autoLogTask({key, type, commands, title, detail, source}){
+    state.taskCompletions = state.taskCompletions || {};
+    const alreadyLogged = !!state.taskCompletions[key];
+    state.taskCompletions[key] = new Date().toISOString();
+    const log = {
+      id: uid(),
+      date: today(),
+      type,
+      duration: 'Task completion',
+      intensity: 'Moderate',
+      commands,
+      standardsWorked: source === 'standards tracker' ? [title] : [],
+      wins: `Completed: ${title}. ${detail}`,
+      struggles: '',
+      pitfalls: '',
+      notes: `Auto-logged from ${source}. ${alreadyLogged ? 'Logged again after a repeat completion.' : 'First completion logged today.'}`
+    };
+    state.logs.unshift(log);
+    state.wins.unshift({
+      id: uid(),
+      date: log.date,
+      type,
+      body: log.wins,
+      why: `This was automatically captured when the task was marked complete in the ${source}.`
+    });
+    save();
+    showToast(`Logged completion: ${title}`);
+  }
+
+  function prefillDailyLog(taskIndex){
+    const wk = plan.find(p=>p.w===$('planWeek').value) || plan[0];
+    const detail = wk.details[taskIndex];
+    if(!detail) return;
+    $('logDate').value = today();
+    $('logType').value = 'Midday precision';
+    $('logDuration').value = 'Task completion';
+    $('logIntensity').value = 'Moderate';
+    $('logCommands').value = wk.tags.join(', ');
+    $('logWins').value = `Completed: Weeks ${wk.w}: ${wk.title}. ${detail}`;
+    $('logStruggles').value = '';
+    $('logPitfalls').value = '';
+    $('logNotes').value = 'Prefilled from 12-week plan. Edit details, then save.';
+    showTab('todayTab');
+    showToast('Daily log prefilled. Review and tap Save Session.');
+  }
+
+  function renderLogs(){
+    const html = state.logs.map(l => {
+      const worked = Array.isArray(l.standardsWorked) && l.standardsWorked.length ? `<div>${l.standardsWorked.map(s=>`<span class="pill accent">${esc(s)}</span>`).join('')}</div>` : '';
+      return `<div class="item"><div class="between"><div class="item-title">${esc(l.date)} · ${esc(l.type)}</div><span class="pill">${esc(l.intensity)}</span></div><div class="item-meta">${esc(l.duration || 'No duration')} · ${esc(l.commands || 'No commands listed')}</div>${worked}${l.wins?`<p><strong>Win:</strong> ${esc(l.wins)}</p>`:''}${l.struggles?`<p><strong>Struggle:</strong> ${esc(l.struggles)}</p>`:''}${l.pitfalls?`<p><strong>Pitfall:</strong> ${esc(l.pitfalls)}</p>`:''}${l.notes?`<p><strong>Next:</strong> ${esc(l.notes)}</p>`:''}<button data-del-log="${l.id}" class="danger small">Delete</button></div>`;
+    }).join('') || '<p>No sessions logged yet.</p>';
+    $('sessionList').innerHTML = html;
+    $('sessionList').querySelectorAll('[data-del-log]').forEach(b=>b.onclick=e=>{ state.logs=state.logs.filter(l=>l.id!==e.target.dataset.delLog); save(); });
+  }
+
+  function addPitfall(){
+    state.pitfalls.unshift({ id:uid(), date:today(), category:$('pitCategory').value, severity:$('pitSeverity').value, trigger:$('pitTrigger').value, body:$('pitBody').value, plan:$('pitPlan').value });
+    ['pitTrigger','pitBody','pitPlan'].forEach(id=>$(id).value=''); save(); showToast('Pitfall saved.');
+  }
+  function renderPitfalls(){
+    $('pitfallList').innerHTML = state.pitfalls.map(pitCard).join('') || '<p>No pitfalls logged.</p>';
+    $('pitfallList').querySelectorAll('[data-del-pit]').forEach(b=>b.onclick=e=>{ state.pitfalls=state.pitfalls.filter(p=>p.id!==e.target.dataset.delPit); save(); });
+  }
+  function pitCard(p){
+    const cls = p.severity === 'High' ? 'bad' : p.severity === 'Medium' ? 'warn' : '';
+    return `<div class="item ${cls}"><div class="between"><div class="item-title">${esc(p.category)} · ${esc(p.date)}</div><span class="pill ${cls}">${esc(p.severity)}</span></div><div class="item-meta">Trigger: ${esc(p.trigger || 'Not listed')}</div><p>${esc(p.body || '')}</p>${p.plan?`<p><strong>Plan:</strong> ${esc(p.plan)}</p>`:''}<button data-del-pit="${p.id}" class="danger small">Resolve/Delete</button></div>`;
+  }
+
+  function addWin(){
+    state.wins.unshift({ id:uid(), date:today(), type:$('winType').value, body:$('winBody').value, why:$('winWhy').value });
+    ['winBody','winWhy'].forEach(id=>$(id).value=''); save(); showToast('Win saved.');
+  }
+  function renderWins(){
+    $('winsList').innerHTML = state.wins.map(winCard).join('') || '<p>No wins logged.</p>';
+    $('winsList').querySelectorAll('[data-del-win]').forEach(b=>b.onclick=e=>{ state.wins=state.wins.filter(w=>w.id!==e.target.dataset.delWin); save(); });
+  }
+  function winCard(w){ return `<div class="item done"><div class="between"><div class="item-title">${esc(w.type)} · ${esc(w.date)}</div><span class="pill good">Win</span></div><p>${esc(w.body || '')}</p>${w.why?`<p><strong>Why it matters:</strong> ${esc(w.why)}</p>`:''}<button data-del-win="${w.id}" class="danger small">Delete</button></div>`; }
+
+  function renderPlan(){
+    const wk = plan.find(p=>p.w===$('planWeek').value) || plan[0];
+    $('planTitle').textContent = `Weeks ${wk.w}: ${wk.title}`;
+    $('weekBadges').innerHTML = wk.tags.map(t=>`<span class="badge">${esc(t)}</span>`).join('');
+    $('planDetails').innerHTML = `
+      <div class="item selected"><div class="between"><div><div class="item-title">Recommended standards for this week</div><div class="item-meta">${wk.recommended.map(i=>standards[i][0]).join(', ')}</div></div><button class="primary" id="useThisWeekFromPlan">Practice These Today</button></div></div>
+      ${wk.details.map((d,i)=>{
+        const loggedToday = !!state.taskCompletions?.[`plan:${wk.w}:${i}:${today()}`];
+        return `<div class="item ${loggedToday ? 'done' : ''}"><div class="between"><div><div class="item-title">Passing Standard</div><div class="item-meta">${esc(d)}</div></div>${loggedToday ? '<span class="pill good">Logged today</span>' : ''}</div><div class="task-actions"><button class="success" data-plan-task="${i}">${loggedToday ? 'Log Again' : 'Complete + Auto-Log'}</button><button class="ghost" data-prefill-task="${i}">Prefill Daily Log</button></div></div>`;
+      }).join('')}`;
+    $('useThisWeekFromPlan').onclick = () => { setSelectedForDate(today(), wk.recommended); save(); showTab('todayTab'); showToast('Week recommendations added to Today.'); };
+    $('planDetails').querySelectorAll('[data-plan-task]').forEach(b => b.onclick = e => completePlanTask(Number(e.target.dataset.planTask)));
+    $('planDetails').querySelectorAll('[data-prefill-task]').forEach(b => b.onclick = e => prefillDailyLog(Number(e.target.dataset.prefillTask)));
+  }
+
+  function exportData(){
+    const blob = new Blob([JSON.stringify(state, null, 2)], {type:'application/json'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `dog-training-backup-${today()}.json`;
+    a.click(); URL.revokeObjectURL(a.href);
+  }
+  function importData(e){
+    const file = e.target.files[0]; if(!file) return;
+    const reader = new FileReader();
+    reader.onload = () => { try { state = normalize({ ...defaultState, ...JSON.parse(reader.result) }); save(); alert('Backup imported.'); } catch { alert('Import failed.'); } };
+    reader.readAsText(file);
+  }
+  function showToast(message){
+    const box = $('toast');
+    box.textContent = message;
+    box.classList.remove('hidden');
+    clearTimeout(showToast.timer);
+    showToast.timer = setTimeout(()=>box.classList.add('hidden'), 2600);
+  }
+  function esc(str){ return String(str||'').replace(/[&<>'"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c])); }
+
+  init();
+})();
+</script>
+</body>
+</html>
